@@ -31,7 +31,10 @@ export default function StylistProductCard({ recommendation, onAdd, added, addin
         <img
           src={toImageUrl(product.mainImage)}
           alt={product.name}
+          width={1000}
+          height={1250}
           loading="lazy"
+          decoding="async"
           className="h-full w-full rounded-none object-cover transition-transform duration-[1100ms] ease-out group-hover:scale-[1.03]"
         />
       </Link>

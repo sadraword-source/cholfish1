@@ -17,8 +17,18 @@ import {
 } from '../utils/validators.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { getCardNumber, setCardNumber, getCardHolder, setCardHolder } from '../utils/settings.js';
+import {
+  getCardNumber,
+  setCardNumber,
+  getCardHolder,
+  setCardHolder,
+  getSeoAssistantEnabled,
+  setSeoAssistantEnabled,
+} from '../utils/settings.js';
 import { LOGS_DIR } from '../utils/logger.js';
+import { sanitizeArticleHtml } from '../utils/articleHtml.js';
+import { recordArticleVersion } from '../utils/articleVersions.js';
+import { optimizeUploadedImage } from '../utils/imageOptimizer.js';
 
 const router = Router();
 
@@ -127,6 +137,7 @@ router.post(
   },
   asyncHandler(async (req, res) => {
     if (!req.file) throw new AppError('تصویری برای بارگذاری انتخاب نشده است.', 400);
+    await optimizeUploadedImage(req.file.path);
     const url = `/uploads/images/${req.file.filename}`;
     res.status(201).json({ success: true, message: 'تصویر بارگذاری شد.', data: { url } });
   })
@@ -417,6 +428,7 @@ router.get(
     const rows = await db
       .prepare(`
         SELECT a.id, a.title, a.slug, a.category, a.is_published, a.published_at, a.cover_image,
+               a.focus_keyword, a.seo_status, a.seo_score,
                f.name as fabric_name
         FROM articles a LEFT JOIN fabrics f ON f.id = a.fabric_id
         ${where}
@@ -448,24 +460,41 @@ router.post(
   asyncHandler(async (req, res) => {
     const body = adminArticleSchema.parse(req.body);
     const slug = await uniqueSlug(body.slug || body.title, 'articles');
+    const content = sanitizeArticleHtml(body.content);
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
     const result = await db
       .prepare(`
-        INSERT INTO articles (title, slug, excerpt, content, cover_image, fabric_id, category, is_published, meta_title, meta_description)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO articles
+          (title, slug, excerpt, content, cover_image, fabric_id, category, is_published,
+           meta_title, meta_description, focus_keyword, seo_status, seo_score, seo_analyzed_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .run(
         body.title,
         slug,
         body.excerpt ?? '',
-        body.content ?? '',
+        content,
         body.coverImage ?? null,
         body.fabricId ?? null,
         body.category ?? 'راهنما',
         body.isPublished ? 1 : 0,
         body.metaTitle ?? null,
-        body.metaDescription ?? null
+        body.metaDescription ?? null,
+        body.focusKeyword ?? null,
+        body.seoStatus ?? 'not_analyzed',
+        body.seoScore ?? null,
+        body.seoStatus && body.seoStatus !== 'not_analyzed' ? now : null
       );
-    res.status(201).json({ success: true, message: 'مقاله ساخته شد.', data: { id: Number(result.lastInsertRowid), slug } });
+
+    const articleId = Number(result.lastInsertRowid);
+    await recordArticleVersion(articleId, 'original', 'نسخه اولیه مقاله');
+
+    res.status(201).json({
+      success: true,
+      message: 'مقاله ساخته شد.',
+      data: { id: articleId, slug },
+    });
   })
 );
 
@@ -479,27 +508,41 @@ router.put(
       | undefined;
     if (!existing) throw new AppError('مقاله یافت نشد.', 404);
     const slug = await uniqueSlug(body.slug || body.title, 'articles', id);
+    const content = sanitizeArticleHtml(body.content);
+    const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+    // نسخه فعلی پیش از تغییر حفظ می‌شود تا در صورت نیاز قابل بازیابی باشد.
+    await recordArticleVersion(id, 'saved', 'نسخه پیش از ویرایش');
 
     await db
       .prepare(`
         UPDATE articles SET
           title = ?, slug = ?, excerpt = ?, content = ?, cover_image = ?, fabric_id = ?,
-          category = ?, is_published = ?, meta_title = ?, meta_description = ?
+          category = ?, is_published = ?, meta_title = ?, meta_description = ?,
+          focus_keyword = ?, seo_status = ?, seo_score = ?, seo_analyzed_at = ?
         WHERE id = ?
       `)
       .run(
         body.title,
         slug,
         body.excerpt ?? '',
-        body.content ?? '',
+        content,
         body.coverImage ?? null,
         body.fabricId ?? null,
         body.category ?? 'راهنما',
         body.isPublished ? 1 : 0,
         body.metaTitle ?? null,
         body.metaDescription ?? null,
+        body.focusKeyword ?? null,
+        body.seoStatus ?? 'not_analyzed',
+        body.seoScore ?? null,
+        body.seoStatus && body.seoStatus !== 'not_analyzed' ? now : null,
         id
       );
+
+    if (body.seoStatus === 'approved') {
+      await recordArticleVersion(id, 'approved', 'نسخه تأییدشده توسط ادمین');
+    }
 
     res.json({ success: true, message: 'مقاله به‌روزرسانی شد.', data: { id, slug } });
   })
@@ -636,19 +679,28 @@ router.get(
 router.get(
   '/settings',
   asyncHandler(async (_req, res) => {
-    const [cardNumber, cardHolder] = await Promise.all([getCardNumber(), getCardHolder()]);
-    res.json({ success: true, data: { cardNumber, cardHolder } });
+    const [cardNumber, cardHolder, seoAssistantEnabled] = await Promise.all([
+      getCardNumber(),
+      getCardHolder(),
+      getSeoAssistantEnabled(),
+    ]);
+    res.json({ success: true, data: { cardNumber, cardHolder, seoAssistantEnabled } });
   })
 );
 
 router.put(
   '/settings',
   asyncHandler(async (req, res) => {
-    const { cardNumber, cardHolder } = adminSettingsSchema.parse(req.body);
+    const { cardNumber, cardHolder, seoAssistantEnabled } = adminSettingsSchema.parse(req.body);
     await setCardNumber(cardNumber);
     if (cardHolder !== undefined) await setCardHolder(cardHolder);
-    const holder = await getCardHolder();
-    res.json({ success: true, message: 'تنظیمات ذخیره شد.', data: { cardNumber, cardHolder: holder } });
+    if (seoAssistantEnabled !== undefined) await setSeoAssistantEnabled(seoAssistantEnabled);
+    const [holder, seoEnabled] = await Promise.all([getCardHolder(), getSeoAssistantEnabled()]);
+    res.json({
+      success: true,
+      message: 'تنظیمات ذخیره شد.',
+      data: { cardNumber, cardHolder: holder, seoAssistantEnabled: seoEnabled },
+    });
   })
 );
 

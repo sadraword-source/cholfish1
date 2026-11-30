@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { InlineLoading } from '../../components/ui/Loading';
@@ -38,7 +39,14 @@ export default function AdminLayout() {
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="mb-4 hidden items-center gap-2 lg:flex">
-            <img src="/logo-mark.png" alt="CAVERO" className="h-9 w-9 object-cover" />
+            <img
+              src="/logo-mark.svg"
+              alt="CAVERO"
+              width={36}
+              height={36}
+              decoding="async"
+              className="h-9 w-9 object-cover"
+            />
             <span className="text-sm font-extrabold">پنل مدیریت</span>
           </div>
           <nav className="flex gap-1 overflow-x-auto rounded-2xl border border-stone-100 bg-white p-2 lg:flex-col">
@@ -74,7 +82,9 @@ export default function AdminLayout() {
         </aside>
 
         <section className="min-w-0">
-          <Outlet />
+          <Suspense fallback={<InlineLoading text="در حال بارگذاری..." />}>
+            <Outlet />
+          </Suspense>
         </section>
       </div>
     </div>

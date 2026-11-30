@@ -85,7 +85,15 @@ export default function AdminOrderDetail() {
             {items.map((it) => (
               <div key={it.id} className="flex items-center gap-3 border-b border-stone-100 pb-3 last:border-0">
                 {it.image_url ? (
-                  <img src={toImageUrl(it.image_url)} alt={it.product_name} className="h-14 w-12 object-cover" />
+                  <img
+                    src={toImageUrl(it.image_url)}
+                    alt={it.product_name}
+                    width={48}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-14 w-12 object-cover"
+                  />
                 ) : (
                   <div className="h-14 w-12 bg-stone-100" />
                 )}
@@ -149,6 +157,8 @@ export default function AdminOrderDetail() {
                 <img
                   src={toImageUrl(order.receipt_image_url)}
                   alt="رسید پرداخت"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full border border-stone-200 object-contain"
                 />
                 <span className="mt-2 block text-center text-xs text-stone-500">برای مشاهده بزرگ‌تر کلیک کنید</span>

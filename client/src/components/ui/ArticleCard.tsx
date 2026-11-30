@@ -10,7 +10,10 @@ export default function ArticleCard({ article }: { article: Article }) {
         <img
           src={toImageUrl(article.coverImage)}
           alt={article.title}
+          width={1200}
+          height={800}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
         />
       </div>

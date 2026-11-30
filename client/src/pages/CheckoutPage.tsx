@@ -264,7 +264,15 @@ export default function CheckoutPage() {
                 {items.map((item) => (
                   <div key={item.id} className="flex items-center gap-3 text-sm">
                     <div className="relative">
-                      <img src={toImageUrl(item.imageUrl)} alt={item.productName} className="h-14 w-12 object-cover" />
+                      <img
+                        src={toImageUrl(item.imageUrl)}
+                        alt={item.productName}
+                        width={48}
+                        height={56}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-14 w-12 object-cover"
+                      />
                       <span className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] font-bold text-white">
                         {faNum(item.quantity)}
                       </span>

@@ -88,8 +88,11 @@ export default function Header() {
           {/* لوگو */}
           <Link to="/" className="flex shrink-0 items-center gap-3" aria-label={SITE_NAME}>
             <img
-              src="/logo-mark.png"
+              src="/logo-mark.svg"
               alt={SITE_NAME}
+              width={36}
+              height={36}
+              decoding="async"
               className="h-9 w-9 object-cover"
             />
             <span className="flex flex-col leading-none">

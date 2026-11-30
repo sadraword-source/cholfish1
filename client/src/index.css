@@ -141,6 +141,9 @@
 .article-content {
   @apply text-[15px] leading-8 text-stone-600;
 }
+.article-content h1 {
+  @apply mb-5 mt-10 text-2xl font-black leading-snug text-ink;
+}
 .article-content h2 {
   @apply mb-4 mt-10 text-xl font-black text-ink;
 }
@@ -154,11 +157,61 @@
   @apply mb-5 space-y-2 pr-5;
   list-style: disc;
 }
+.article-content ol {
+  @apply mb-5 space-y-2 pr-5;
+  list-style: decimal;
+}
 .article-content li {
   @apply leading-7;
 }
 .article-content strong {
   @apply font-bold text-ink;
+}
+.article-content em {
+  @apply italic;
+}
+.article-content a {
+  @apply font-medium text-ink underline decoration-stone-300 underline-offset-4;
+}
+.article-content a:hover {
+  @apply decoration-ink;
+}
+.article-content blockquote {
+  @apply my-6 border-r-2 border-gold bg-ivory px-5 py-4 text-[15px] italic leading-8 text-stone-700;
+}
+.article-content img {
+  @apply my-6 w-full rounded-xl border border-stone-100 object-cover;
+}
+.article-content hr {
+  @apply my-8 border-stone-200;
+}
+.article-content table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.article-content th,
+.article-content td {
+  @apply border border-stone-200 px-3 py-2 text-right;
+}
+.article-content th {
+  @apply bg-ivory font-bold text-ink;
+}
+
+/* ---------- Rich Text Editor ---------- */
+.rich-editor-content {
+  @apply px-4 py-4 outline-none sm:px-5;
+}
+.rich-editor-content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  @apply pointer-events-none float-right h-0 text-stone-400;
+}
+.rich-editor-content:focus {
+  @apply bg-white;
+}
+.rich-editor-content .ProseMirror-selectednode {
+  @apply ring-2 ring-gold;
+}
+.rich-editor-content img.ProseMirror-selectednode {
+  @apply ring-2 ring-gold;
 }
 
 /* انیمیشن ظاهر شدن نرم */

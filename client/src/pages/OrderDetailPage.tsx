@@ -93,37 +93,69 @@ export default function OrderDetailPage() {
       {/* Timeline */}
       <div className="card p-6">
         <h2 className="text-sm font-bold">وضعیت سفارش</h2>
-        <div className="mt-6 flex items-center">
+
+        {/*
+          خط اتصال به‌صورت لایه‌ای مستقل و پشت دایره‌ها رسم می‌شود.
+          هر قطعه دقیقاً از مرکز دایره قبلی تا مرکز دایره بعدی امتداد دارد؛
+          بنابراین مرحله اول هم به مسیر متصل است و خط در هیچ مرحله‌ای قطع نمی‌شود.
+        */}
+        <div className="relative mt-6">
           {ORDER_TIMELINE.map((step, idx) => {
-            const isDone = idx + 1 <= currentStep;
-            const isCurrent = idx + 1 === currentStep;
+            if (idx === 0) return null;
+            const stepPercent = 100 / ORDER_TIMELINE.length;
+            const style =
+              idx === 1
+                ? { right: '20px', width: `calc(${stepPercent * 2}% - 40px)` }
+                : {
+                    right: `calc(${stepPercent * idx}% - 20px)`,
+                    width: `${stepPercent}%`,
+                  };
+
             return (
-              <div key={step.key} className={`flex-1 ${idx > 0 ? 'rtl:flex-row' : ''}`}>
-                <div className="flex items-center">
-                  {idx > 0 && (
-                    <div className={`h-0.5 flex-1 ${isDone ? 'bg-black' : 'bg-stone-200'}`} />
-                  )}
-                  <div
-                    className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
-                      isDone ? 'bg-black' : 'bg-stone-200 text-stone-400'
-                    } ${isCurrent ? 'ring-4 ring-black/10' : ''}`}
-                  >
-                    {isDone ? (
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-5 w-5">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                      </svg>
-                    ) : (
-                      <span className="text-xs font-bold">{faNum(idx + 1)}</span>
-                    )}
-                  </div>
-                </div>
-                <p className={`mt-2 text-xs font-medium ${idx + 1 <= currentStep ? 'text-black' : 'text-stone-400'}`}>
-                  {step.label}
-                </p>
-              </div>
+              <div
+                key={`connector-${step.key}`}
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-[19px] h-0.5 ${
+                  idx + 1 <= currentStep ? 'bg-black' : 'bg-stone-200'
+                }`}
+                style={style}
+              />
             );
           })}
+
+          <div className="flex items-start">
+            {ORDER_TIMELINE.map((step, idx) => {
+              const isDone = idx + 1 <= currentStep;
+              const isCurrent = idx + 1 === currentStep;
+              return (
+                <div key={step.key} className="relative z-10 min-w-0 flex-1">
+                  <div className="flex items-center">
+                    {/* نگه‌داشتن جای دایره‌ها بدون تغییر: دایره مرحله اول در لبه راست و
+                        دایره‌های بعدی در لبه چپ هر ستون قرار می‌گیرند. */}
+                    {idx > 0 && <div className="flex-1" aria-hidden="true" />}
+                    <div
+                      className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white ${
+                        isDone ? 'bg-black' : 'bg-stone-200 text-stone-400'
+                      } ${isCurrent ? 'ring-4 ring-black/10' : ''}`}
+                    >
+                      {isDone ? (
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="h-5 w-5">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                      ) : (
+                        <span className="text-xs font-bold">{faNum(idx + 1)}</span>
+                      )}
+                    </div>
+                  </div>
+                  <p className={`mt-2 break-words text-xs font-medium ${idx + 1 <= currentStep ? 'text-black' : 'text-stone-400'}`}>
+                    {step.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
+
         <p className="mt-6 bg-ivory p-3 text-xs leading-6 text-stone-600">
           سفارش شما در وضعیت <strong>{order.statusLabel}</strong> قرار دارد. {order.paymentStatus === 'paid' ? 'پرداخت انجام شده است.' : 'پرداخت آنلاین به‌زودی فعال می‌شود.'}
         </p>
@@ -138,7 +170,15 @@ export default function OrderDetailPage() {
               {order.items.map((item) => (
                 <div key={item.id} className="flex gap-4">
                   {item.image_url && (
-                    <img src={toImageUrl(item.image_url)} alt={item.product_name} className="h-20 w-16 object-cover" />
+                    <img
+                      src={toImageUrl(item.image_url)}
+                      alt={item.product_name}
+                      width={64}
+                      height={80}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-20 w-16 object-cover"
+                    />
                   )}
                   <div className="flex-1">
                     <Link
@@ -221,6 +261,8 @@ export default function OrderDetailPage() {
                 <img
                   src={toImageUrl(order.receiptImageUrl)}
                   alt="رسید پرداخت"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full border border-stone-200 object-contain"
                 />
               </a>

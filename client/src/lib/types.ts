@@ -247,6 +247,8 @@ export interface AdminProductDetail {
   sizes: { sizeId: number; code: string; label: string; stock: number }[];
 }
 
+export type SeoStatus = 'not_analyzed' | 'analyzed' | 'approved' | 'dismissed' | 'restored';
+
 export interface AdminArticleListItem {
   id: number;
   title: string;
@@ -256,6 +258,9 @@ export interface AdminArticleListItem {
   published_at: string;
   cover_image: string | null;
   fabric_name: string | null;
+  focus_keyword: string | null;
+  seo_status: SeoStatus;
+  seo_score: number | null;
 }
 
 export interface AdminArticleRecord {
@@ -270,6 +275,110 @@ export interface AdminArticleRecord {
   is_published: number;
   meta_title: string | null;
   meta_description: string | null;
+  focus_keyword: string | null;
+  seo_status: SeoStatus;
+  seo_score: number | null;
+  seo_analyzed_at: string | null;
+}
+
+export interface SeoCheck {
+  key: string;
+  label: string;
+  passed: boolean;
+  weight: number;
+  detail: string;
+}
+
+export interface SeoAnalysis {
+  wordCount: number;
+  charCount: number;
+  paragraphCount: number;
+  longParagraphCount: number;
+  headingCounts: { h1: number; h2: number; h3: number };
+  headings: { level: number; text: string }[];
+  keywordDensity: number;
+  keywordCount: number;
+  titleLength: number;
+  metaTitleLength: number;
+  metaDescriptionLength: number;
+  slugValid: boolean;
+  imageCount: number;
+  missingAltCount: number;
+  internalLinkCount: number;
+  avgSentenceLength: number;
+  repeatedPhrases: string[];
+  score: number;
+  status: 'good' | 'needs_work' | 'poor';
+  checks: SeoCheck[];
+}
+
+export interface SeoInternalLink {
+  title: string;
+  path: string;
+  type: 'product' | 'article' | 'page';
+  reason: string;
+}
+
+export interface SeoAiSuggestion {
+  relatedKeywords: string[];
+  headings: { level: number; text: string; note?: string }[];
+  readability: string[];
+  repetitions: string[];
+  internalLinks: SeoInternalLink[];
+  imageAlts: { image: string; alt: string }[];
+  productRelevance: { score: number; notes: string };
+  changes: {
+    type:
+      | 'title'
+      | 'content'
+      | 'heading'
+      | 'meta'
+      | 'slug'
+      | 'keyword'
+      | 'structure'
+      | 'internal_link'
+      | 'image_alt';
+    label: string;
+    before: string;
+    after: string;
+  }[];
+  qualityNotes: string[];
+  contentRejectedReason: string | null;
+}
+
+export interface SeoArticleFields {
+  title: string;
+  content: string;
+  excerpt: string;
+  metaTitle: string;
+  metaDescription: string;
+  focusKeyword: string;
+  slug: string;
+}
+
+export interface SeoAnalysisResponse {
+  model: string;
+  original: SeoArticleFields;
+  optimized: SeoArticleFields;
+  analysis: { original: SeoAnalysis; optimized: SeoAnalysis };
+  suggestions: SeoAiSuggestion;
+  seoScore: number;
+}
+
+export interface SeoAssistantStatus {
+  enabled: boolean;
+  configured: boolean;
+  model: string;
+}
+
+export interface ArticleVersionItem {
+  id: number;
+  version_type: 'original' | 'saved' | 'approved' | 'restored';
+  title: string;
+  slug: string;
+  seo_score: number | null;
+  note: string;
+  created_at: string;
 }
 
 export interface AdminOrderListItem {
@@ -288,6 +397,7 @@ export interface AdminOrderListItem {
 export interface AdminSettings {
   cardNumber: string;
   cardHolder: string;
+  seoAssistantEnabled: boolean;
 }
 
 // ===== نظرات محصول =====

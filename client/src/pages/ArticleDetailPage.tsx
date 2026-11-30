@@ -103,6 +103,7 @@ export default function ArticleDetailPage() {
             alt={`تصویر مقاله ${article.title}`}
             width={1200}
             height={630}
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover opacity-40"
           />
         )}

@@ -60,7 +60,14 @@ export default function AdminLogin() {
       <div className="w-full max-w-md px-4">
         <div className="rounded-2xl border border-stone-100 bg-white p-8 ">
           <div className="text-center">
-            <img src="/logo-mark.png" alt="CAVERO" className="mx-auto h-14 w-14 object-cover" />
+            <img
+              src="/logo-mark.svg"
+              alt="CAVERO"
+              width={56}
+              height={56}
+              decoding="async"
+              className="mx-auto h-14 w-14 object-cover"
+            />
             <h1 className="mt-4 text-xl font-black">ورود به پنل مدیریت</h1>
             <p className="mt-1.5 text-sm text-stone-500">با نام کاربری و رمز عبور وارد شوید</p>
           </div>

@@ -13,6 +13,7 @@ export default function ProductCard({ product }: { product: Product }) {
           width={1000}
           height={1250}
           loading="lazy"
+          decoding="async"
           className="h-full w-full object-contain transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"
         />
         {product.oldPrice && (

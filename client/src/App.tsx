@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
@@ -28,12 +29,15 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminProducts from './pages/admin/AdminProducts';
 import AdminProductForm from './pages/admin/AdminProductForm';
 import AdminArticles from './pages/admin/AdminArticles';
-import AdminArticleForm from './pages/admin/AdminArticleForm';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminOrderDetail from './pages/admin/AdminOrderDetail';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminSettings from './pages/admin/AdminSettings';
 import AdminLogs from './pages/admin/AdminLogs';
+
+// ویرایشگر Rich Text و دستیار SEO فقط هنگام باز کردن فرم مقاله بارگذاری می‌شوند
+// تا بسته اصلی فروشگاه سنگین نشود.
+const AdminArticleForm = lazy(() => import('./pages/admin/AdminArticleForm'));
 
 export default function App() {
   return (

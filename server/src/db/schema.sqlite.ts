@@ -130,8 +130,30 @@ const migrationStatements: string[] = [
     published_at     TEXT NOT NULL DEFAULT (datetime('now')),
     is_published     INTEGER NOT NULL DEFAULT 1,
     meta_title       TEXT DEFAULT NULL,
-    meta_description TEXT DEFAULT NULL
+    meta_description TEXT DEFAULT NULL,
+    focus_keyword    TEXT DEFAULT NULL,
+    seo_status       TEXT NOT NULL DEFAULT 'not_analyzed',
+    seo_score        INTEGER DEFAULT NULL,
+    seo_analyzed_at  TEXT DEFAULT NULL
   )`,
+
+  // تاریخچه نسخه‌های مقاله
+  `CREATE TABLE IF NOT EXISTS article_versions (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    article_id       INTEGER NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    version_type     TEXT NOT NULL DEFAULT 'saved',
+    title            TEXT NOT NULL,
+    slug             TEXT NOT NULL,
+    excerpt          TEXT NOT NULL DEFAULT '',
+    content          TEXT NOT NULL DEFAULT '',
+    meta_title       TEXT DEFAULT NULL,
+    meta_description TEXT DEFAULT NULL,
+    focus_keyword    TEXT DEFAULT NULL,
+    seo_score        INTEGER DEFAULT NULL,
+    note             TEXT NOT NULL DEFAULT '',
+    created_at       TEXT NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_article_versions_article ON article_versions (article_id, id)`,
 
   // سبد خرید
   `CREATE TABLE IF NOT EXISTS carts (
@@ -246,10 +268,34 @@ async function ensureOrderReceiptColumn(): Promise<void> {
   }
 }
 
+/** افزودن ستون‌های دستیار SEO به دیتابیس‌های قدیمی‌تر. */
+async function ensureArticleSeoColumns(): Promise<void> {
+  const columns = (await db
+    .prepare("SELECT name FROM pragma_table_info('articles')")
+    .all()) as { name: string }[];
+
+  const additions: { name: string; ddl: string }[] = [
+    { name: 'focus_keyword', ddl: 'ALTER TABLE articles ADD COLUMN focus_keyword TEXT' },
+    {
+      name: 'seo_status',
+      ddl: "ALTER TABLE articles ADD COLUMN seo_status TEXT NOT NULL DEFAULT 'not_analyzed'",
+    },
+    { name: 'seo_score', ddl: 'ALTER TABLE articles ADD COLUMN seo_score INTEGER' },
+    { name: 'seo_analyzed_at', ddl: 'ALTER TABLE articles ADD COLUMN seo_analyzed_at TEXT' },
+  ];
+
+  for (const column of additions) {
+    if (!columns.some((c) => c.name === column.name)) {
+      await db.exec(column.ddl);
+    }
+  }
+}
+
 export async function runMigrations(): Promise<void> {
   for (const statement of migrationStatements) {
     await db.exec(statement);
   }
   await ensureUsernameColumn();
   await ensureOrderReceiptColumn();
+  await ensureArticleSeoColumns();
 }

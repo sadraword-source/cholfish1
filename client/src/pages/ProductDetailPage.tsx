@@ -12,6 +12,7 @@ import { InlineLoading } from '../components/ui/Loading';
 import { ErrorState } from '../components/ui/ErrorState';
 import ProductCard from '../components/ui/ProductCard';
 import ProductReviews from '../components/ProductReviews';
+import MobileProductCarousel from '../components/ui/MobileProductCarousel';
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -82,7 +83,9 @@ export default function ProductDetailPage() {
     );
   }
 
-  const images = product.images.length > 0 ? product.images : [{ url: product.mainImage, alt: product.name, imageType: 'main' as const, id: 0, sortOrder: 0 }];
+  const images = product.images.length > 0
+    ? product.images
+    : [{ url: product.mainImage ?? '', alt: product.name, imageType: 'main' as const, id: 0, sortOrder: 0 }];
 
   const handleAddToCart = async () => {
     if (!user) {
@@ -161,12 +164,17 @@ export default function ProductDetailPage() {
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           {/* گالری */}
           <div>
+            <div className="lg:hidden">
+              <MobileProductCarousel images={images} productName={product.name} />
+            </div>
+            <div className="hidden lg:block">
             <div className="overflow-hidden bg-stone-100">
               <img
                 src={toImageUrl(images[activeImage].url)}
                 alt={`${product.name} — ${images[activeImage].alt || 'نمای محصول'}`}
                 width={800}
                 height={1000}
+                decoding="async"
                 className="aspect-[4/5] w-full object-cover"
               />
             </div>
@@ -188,12 +196,14 @@ export default function ProductDetailPage() {
                       width={160}
                       height={160}
                       loading="lazy"
+                      decoding="async"
                       className="aspect-square w-full object-cover"
                     />
                   </button>
                 ))}
               </div>
             )}
+            </div>
           </div>
 
           {/* اطلاعات */}

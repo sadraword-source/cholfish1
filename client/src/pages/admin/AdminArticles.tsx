@@ -106,9 +106,22 @@ export default function AdminArticles() {
                   <td className="px-4 py-3 text-stone-600">{a.category}</td>
                   <td className="px-4 py-3 text-stone-600">{a.fabric_name ?? '—'}</td>
                   <td className="px-4 py-3">
-                    <span className={`badge ${a.is_published ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'}`}>
-                      {a.is_published ? 'منتشرشده' : 'پیش‌نویس'}
-                    </span>
+                    <div className="flex flex-col gap-1">
+                      <span className={`badge ${a.is_published ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-500'}`}>
+                        {a.is_published ? 'منتشرشده' : 'پیش‌نویس'}
+                      </span>
+                      <span className="text-[11px] text-stone-400">
+                        {a.seo_status === 'approved'
+                          ? `سئو تأییدشده${a.seo_score != null ? ` • ${a.seo_score}` : ''}`
+                          : a.seo_status === 'analyzed'
+                            ? 'سئو تحلیل‌شده'
+                            : a.seo_status === 'dismissed'
+                              ? 'بدون بهینه‌سازی'
+                              : a.seo_status === 'restored'
+                                ? 'نسخه بازیابی‌شده'
+                                : 'سئو تحلیل نشده'}
+                      </span>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-xs text-stone-500">{formatDate(a.published_at)}</td>
                   <td className="px-4 py-3">

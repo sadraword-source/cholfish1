@@ -70,7 +70,10 @@ export default function AboutPage() {
               </div>
             </div>
             <div className="relative aspect-[4/5] overflow-hidden bg-ink lg:aspect-auto lg:min-h-[520px]">
-              <img src="/static/images/hero.svg" alt="CAVERO استایل" className="h-full w-full object-cover opacity-90" />
+              <img src="/static/images/hero.svg" alt="CAVERO استایل" width={1600}
+                height={1000}
+                decoding="async"
+                className="h-full w-full object-cover opacity-90" />
             </div>
           </div>
         </section>

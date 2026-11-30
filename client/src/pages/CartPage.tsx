@@ -57,7 +57,15 @@ export default function CartPage() {
               {items.map((item) => (
                 <div key={item.id} className="card flex gap-4 p-4">
                   <Link to={`/product/${item.productSlug}`} className="shrink-0">
-                    <img src={toImageUrl(item.imageUrl)} alt={item.productName} className="h-28 w-24 object-cover" />
+                    <img
+                      src={toImageUrl(item.imageUrl)}
+                      alt={item.productName}
+                      width={96}
+                      height={112}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-28 w-24 object-cover"
+                    />
                   </Link>
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">

@@ -6,8 +6,44 @@ import { generateOtp, verifyOtp } from '../utils/otp.js';
 import { requestOtpSchema, verifyOtpSchema, loginSchema } from '../utils/validators.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { rateLimit } from '../middlewares/rateLimit.js';
 
 const router = Router();
+
+const TEN_MINUTES = 10 * 60 * 1000;
+
+function phoneKey(req: import('express').Request): string {
+  const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim() : '';
+  return phone || req.ip || req.socket.remoteAddress || 'unknown';
+}
+
+// محدودیت درخواست کد: بر اساس IP و همچنین هر شماره موبایل
+const requestOtpIpLimiter = rateLimit({
+  windowMs: TEN_MINUTES,
+  max: 15,
+  message: 'تعداد درخواست‌های کد تأیید از این IP بیش از حد مجاز است. لطفاً بعداً تلاش کنید.',
+});
+
+const requestOtpPhoneLimiter = rateLimit({
+  windowMs: TEN_MINUTES,
+  max: 5,
+  keyGenerator: phoneKey,
+  message: 'برای این شماره تعداد زیادی کد درخواست شده است. لطفاً بعداً تلاش کنید.',
+});
+
+// محدودیت بررسی کد: جلوگیری از حدس زدن کد تأیید
+const verifyOtpLimiter = rateLimit({
+  windowMs: TEN_MINUTES,
+  max: 20,
+  keyGenerator: (req) => `${req.ip || req.socket.remoteAddress || 'unknown'}:${phoneKey(req)}`,
+  message: 'تعداد تلاش‌های بررسی کد بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.',
+});
+
+function otpSentMessage(): string {
+  return process.env.OTP_MODE === 'sms'
+    ? 'کد تأیید به شماره موبایل شما ارسال شد.'
+    : 'کد تأیید ارسال شد. (در حالت توسعه در کنسول سرور نمایش داده می‌شود)';
+}
 
 type AuthMode = 'otp' | 'phone';
 
@@ -76,6 +112,8 @@ router.post(
 // POST /api/auth/request-otp  — ارسال کد تأیید
 router.post(
   '/request-otp',
+  requestOtpIpLimiter,
+  requestOtpPhoneLimiter,
   asyncHandler(async (req, res) => {
     const { phone, purpose = 'login' } = requestOtpSchema.parse(req.body);
 
@@ -84,7 +122,7 @@ router.post(
     if (purpose === 'login' && !existing) {
       // اگر کاربر وجود نداشته باشد هم کد می‌فرستیم و در verify ثبت نام انجام می‌شود
       await generateOtp(phone, { purpose: 'login' });
-      res.json({ success: true, message: 'کد تأیید ارسال شد. (در حالت توسعه در کنسول سرور نمایش داده می‌شود)' });
+      res.json({ success: true, message: otpSentMessage() });
       return;
     }
 
@@ -93,13 +131,14 @@ router.post(
     }
 
     await generateOtp(phone, { purpose });
-    res.json({ success: true, message: 'کد تأیید ارسال شد. (در حالت توسعه در کنسول سرور نمایش داده می‌شود)' });
+    res.json({ success: true, message: otpSentMessage() });
   })
 );
 
 // POST /api/auth/verify-otp — تایید کد و دریافت توکن
 router.post(
   '/verify-otp',
+  verifyOtpLimiter,
   asyncHandler(async (req, res) => {
     const { phone, code, fullName } = verifyOtpSchema.parse(req.body);
 

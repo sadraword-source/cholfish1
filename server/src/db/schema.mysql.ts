@@ -160,10 +160,34 @@ const migrationStatements: string[] = [
     is_published     TINYINT NOT NULL DEFAULT 1,
     meta_title       VARCHAR(255) DEFAULT NULL,
     meta_description TEXT DEFAULT NULL,
+    focus_keyword    VARCHAR(150) DEFAULT NULL,
+    seo_status       VARCHAR(20) NOT NULL DEFAULT 'not_analyzed',
+    seo_score        INT DEFAULT NULL,
+    seo_analyzed_at  DATETIME DEFAULT NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uq_articles_slug (slug),
     KEY idx_articles_fabric (fabric_id),
     CONSTRAINT fk_articles_fabric FOREIGN KEY (fabric_id) REFERENCES fabrics (id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+
+  // تاریخچه نسخه‌های مقاله (نسخه اصلی، پیشنهادی، تأییدشده و بازیابی)
+  `CREATE TABLE IF NOT EXISTS article_versions (
+    id               INT NOT NULL AUTO_INCREMENT,
+    article_id       INT NOT NULL,
+    version_type     VARCHAR(20) NOT NULL DEFAULT 'saved',
+    title            VARCHAR(255) NOT NULL,
+    slug             VARCHAR(150) NOT NULL,
+    excerpt          TEXT NOT NULL,
+    content          MEDIUMTEXT NOT NULL,
+    meta_title       VARCHAR(255) DEFAULT NULL,
+    meta_description TEXT DEFAULT NULL,
+    focus_keyword    VARCHAR(150) DEFAULT NULL,
+    seo_score        INT DEFAULT NULL,
+    note             VARCHAR(255) NOT NULL DEFAULT '',
+    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_article_versions_article (article_id, id),
+    CONSTRAINT fk_article_versions_article FOREIGN KEY (article_id) REFERENCES articles (id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 
   // سبد خرید
@@ -289,8 +313,37 @@ const migrationStatements: string[] = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 ];
 
+/** افزودن امن ستون در صورت نبودن آن (سازگار با MySQL 8 و MariaDB). */
+async function ensureColumn(table: string, column: string, ddl: string): Promise<void> {
+  const row = (await db
+    .prepare(`
+      SELECT COLUMN_NAME FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?
+    `)
+    .get(table, column)) as { COLUMN_NAME: string } | undefined;
+  if (!row) await db.exec(ddl);
+}
+
 export async function runMigrations(): Promise<void> {
   for (const statement of migrationStatements) {
     await db.exec(statement);
   }
+
+  // فیلدهای SEO مقالات — برای دیتابیس‌های موجود به‌صورت امن اضافه می‌شوند.
+  await ensureColumn(
+    'articles',
+    'focus_keyword',
+    'ALTER TABLE articles ADD COLUMN focus_keyword VARCHAR(150) DEFAULT NULL'
+  );
+  await ensureColumn(
+    'articles',
+    'seo_status',
+    "ALTER TABLE articles ADD COLUMN seo_status VARCHAR(20) NOT NULL DEFAULT 'not_analyzed'"
+  );
+  await ensureColumn('articles', 'seo_score', 'ALTER TABLE articles ADD COLUMN seo_score INT DEFAULT NULL');
+  await ensureColumn(
+    'articles',
+    'seo_analyzed_at',
+    'ALTER TABLE articles ADD COLUMN seo_analyzed_at DATETIME DEFAULT NULL'
+  );
 }

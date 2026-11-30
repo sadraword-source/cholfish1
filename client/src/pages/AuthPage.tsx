@@ -60,10 +60,10 @@ export default function AuthPage() {
         return;
       }
 
-      await api.post('/auth/request-otp', { phone: normalized, purpose: 'login' });
+      const res = await api.post('/auth/request-otp', { phone: normalized, purpose: 'login' });
       setPhone(normalized);
       setStep('otp');
-      setInfo('کد تأیید برای شما ارسال شد. (در حالت توسعه، کد در کنسول سرور نمایش داده می‌شود)');
+      setInfo(res.message ?? 'کد تأیید برای شما ارسال شد.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطا در ورود');
     } finally {
@@ -114,8 +114,11 @@ export default function AuthPage() {
         <div className="rounded-2xl border border-stone-200 bg-white p-8 sm:p-10">
           <div className="text-center">
             <img
-              src="/logo-mark.png"
+              src="/logo-mark.svg"
               alt="CAVERO"
+              width={56}
+              height={56}
+              decoding="async"
               className="mx-auto h-14 w-14 object-cover"
             />
             <p className="eyebrow mt-6">CAVERO</p>

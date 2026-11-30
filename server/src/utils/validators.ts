@@ -119,17 +119,41 @@ export const adminProductSchema = z.object({
     .default([]),
 });
 
+export const seoStatusSchema = z.enum([
+  'not_analyzed',
+  'analyzed',
+  'approved',
+  'dismissed',
+  'restored',
+]);
+
 export const adminArticleSchema = z.object({
   title: z.string().min(2, 'عنوان الزامی است.').max(255),
   slug: z.string().max(150).optional(),
   excerpt: z.string().max(1000).optional().default(''),
-  content: z.string().optional().default(''),
+  content: z.string().max(300000, 'متن مقاله بیش از حد طولانی است.').optional().default(''),
   coverImage: z.string().max(500).nullable().optional(),
   fabricId: z.number().int().positive().nullable().optional(),
   category: z.string().max(80).optional().default('راهنما'),
   isPublished: z.boolean().optional().default(true),
   metaTitle: z.string().max(255).nullable().optional(),
   metaDescription: z.string().max(1000).nullable().optional(),
+  focusKeyword: z.string().max(150).nullable().optional(),
+  seoStatus: seoStatusSchema.optional().default('not_analyzed'),
+  seoScore: z.number().int().min(0).max(100).nullable().optional(),
+});
+
+export const seoAnalyzeSchema = z.object({
+  title: z.string().min(2, 'عنوان مقاله الزامی است.').max(255),
+  content: z.string().min(1, 'متن مقاله خالی است.').max(300000, 'متن مقاله بیش از حد طولانی است.'),
+  excerpt: z.string().max(1000).optional().default(''),
+  metaTitle: z.string().max(255).nullable().optional(),
+  metaDescription: z.string().max(1000).nullable().optional(),
+  focusKeyword: z.string().max(150).nullable().optional(),
+  slug: z.string().max(150).nullable().optional(),
+  category: z.string().max(80).nullable().optional(),
+  fabricId: z.number().int().positive().nullable().optional(),
+  articleId: z.number().int().positive().nullable().optional(),
 });
 
 export const orderStatusSchema = z.object({
@@ -185,4 +209,5 @@ export const adminSettingsSchema = z.object({
     .min(2, 'نام صاحب کارت الزامی است.')
     .max(100, 'نام صاحب کارت طولانی است.')
     .optional(),
+  seoAssistantEnabled: z.boolean().optional(),
 });

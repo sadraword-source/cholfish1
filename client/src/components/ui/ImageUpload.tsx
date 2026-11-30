@@ -61,6 +61,7 @@ export function ImageUpload({ value, onChange, label, hint }: SingleProps) {
           <img
             src={toImageUrl(value)}
             alt=""
+            decoding="async"
             className="h-40 w-full max-w-xs border border-stone-200 object-cover"
           />
           <button
@@ -183,7 +184,15 @@ export function MultiImageUpload({ values, onChange, label, hint }: MultiProps) 
       <div className="flex flex-wrap gap-3">
         {values.map((url, i) => (
           <div key={`${url}-${i}`} className="relative">
-            <img src={toImageUrl(url)} alt="" className="h-28 w-28 border border-stone-200 object-cover" />
+            <img
+              src={toImageUrl(url)}
+              alt=""
+              width={112}
+              height={112}
+              loading="lazy"
+              decoding="async"
+              className="h-28 w-28 border border-stone-200 object-cover"
+            />
             <button
               type="button"
               onClick={() => removeAt(i)}

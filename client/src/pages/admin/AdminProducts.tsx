@@ -108,6 +108,10 @@ export default function AdminProducts() {
                       <img
                         src={toImageUrl(p.main_image)}
                         alt={p.name}
+                        width={40}
+                        height={48}
+                        loading="lazy"
+                        decoding="async"
                         className="h-12 w-10 object-cover"
                       />
                       <div>

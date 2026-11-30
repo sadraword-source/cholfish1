@@ -9,6 +9,7 @@ import { AppError } from '../middlewares/errorHandler.js';
 import { generateOrderNumber } from '../utils/otp.js';
 import { getCardNumber, getCardHolder } from '../utils/settings.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
+import { optimizeUploadedImage } from '../utils/imageOptimizer.js';
 
 const router = Router();
 router.use(authRequired);
@@ -168,6 +169,8 @@ router.post(
     }
 
     if (!req.file) throw new AppError('تصویری برای بارگذاری انتخاب نشده است.', 400);
+
+    await optimizeUploadedImage(req.file.path);
 
     // حذف رسید قبلی (در صورت وجود) تا فایل‌های بی‌استفاده نمانند
     if (order.receipt_image_url && order.receipt_image_url.startsWith('/uploads/')) {

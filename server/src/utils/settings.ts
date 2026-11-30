@@ -8,6 +8,10 @@ export const CARD_HOLDER_KEY = 'card_holder';
 /** نام صاحب کارت پیش‌فرض */
 export const DEFAULT_CARD_HOLDER = 'صدرا خادمی';
 
+export const SEO_ASSISTANT_KEY = 'seo_assistant_enabled';
+/** دستیار SEO به‌صورت پیش‌فرض فعال است. */
+export const DEFAULT_SEO_ASSISTANT = '1';
+
 export async function getSetting(key: string, fallback = ''): Promise<string> {
   const row = (await db
     .prepare('SELECT setting_value FROM settings WHERE setting_key = ?')
@@ -49,6 +53,15 @@ export async function setCardHolder(value: string): Promise<void> {
   await setSetting(CARD_HOLDER_KEY, value);
 }
 
+/** وضعیت فعال بودن دستیار هوشمند SEO. */
+export async function getSeoAssistantEnabled(): Promise<boolean> {
+  return (await getSetting(SEO_ASSISTANT_KEY, DEFAULT_SEO_ASSISTANT)) === '1';
+}
+
+export async function setSeoAssistantEnabled(value: boolean): Promise<void> {
+  await setSetting(SEO_ASSISTANT_KEY, value ? '1' : '0');
+}
+
 /** تضمین وجود مقادیر پیش‌فرض تنظیمات. */
 export async function ensureSettingsDefaults(): Promise<void> {
   const existingCard = (await db
@@ -63,5 +76,12 @@ export async function ensureSettingsDefaults(): Promise<void> {
     .get(CARD_HOLDER_KEY)) as { setting_key: string } | undefined;
   if (!existingHolder) {
     await setCardHolder(DEFAULT_CARD_HOLDER);
+  }
+
+  const existingSeo = (await db
+    .prepare('SELECT setting_key FROM settings WHERE setting_key = ?')
+    .get(SEO_ASSISTANT_KEY)) as { setting_key: string } | undefined;
+  if (!existingSeo) {
+    await setSeoAssistantEnabled(DEFAULT_SEO_ASSISTANT === '1');
   }
 }

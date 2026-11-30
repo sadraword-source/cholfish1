@@ -8,6 +8,7 @@ import BankCard from '../../components/BankCard';
 export default function AdminSettings() {
   const [cardNumber, setCardNumber] = useState('');
   const [cardHolder, setCardHolder] = useState('');
+  const [seoAssistantEnabled, setSeoAssistantEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +20,7 @@ export default function AdminSettings() {
         const res = await api.get<AdminSettingsData>('/admin/settings');
         setCardNumber(res.data?.cardNumber ?? '');
         setCardHolder(res.data?.cardHolder ?? '');
+        setSeoAssistantEnabled(res.data?.seoAssistantEnabled ?? true);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'خطا در دریافت تنظیمات');
       } finally {
@@ -44,10 +46,15 @@ export default function AdminSettings() {
     setError(null);
     setSaved(false);
     try {
-      const res = await api.put<AdminSettingsData>('/admin/settings', { cardNumber, cardHolder });
+      const res = await api.put<AdminSettingsData>('/admin/settings', {
+        cardNumber,
+        cardHolder,
+        seoAssistantEnabled,
+      });
       if (res.data) {
         setCardNumber(res.data.cardNumber);
         setCardHolder(res.data.cardHolder);
+        setSeoAssistantEnabled(res.data.seoAssistantEnabled);
       }
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
@@ -100,6 +107,27 @@ export default function AdminSettings() {
         <div className="mt-5">
           <p className="label">پیش‌نمایش کارت</p>
           <BankCard cardNumber={cardNumber} holderName={cardHolder} />
+        </div>
+
+        <div className="mt-6 rounded-xl border border-stone-200 bg-ivory/60 p-4">
+          <label className="flex cursor-pointer items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={seoAssistantEnabled}
+              onChange={(e) => {
+                setSeoAssistantEnabled(e.target.checked);
+                setSaved(false);
+              }}
+            />
+            <span>
+              <span className="font-bold text-ink">دستیار هوشمند SEO</span>
+              <span className="mt-1 block text-xs leading-6 text-stone-500">
+                وقتی فعال باشد، پس از نوشتن مقاله پیش از ذخیره، پنجره انتخاب بهینه‌سازی
+                هوشمند نمایش داده می‌شود. هوش مصنوعی بدون تأیید شما تغییری ایجاد نمی‌کند.
+              </span>
+            </span>
+          </label>
         </div>
 
         {error && <p className="mt-4 bg-red-50 p-3 text-sm text-red-600">{error}</p>}

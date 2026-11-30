@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
-  <rect width="400" height="500" fill="#111111"/>
-  <rect x="160" y="180" width="80" height="120" rx="8" fill="none" stroke="#2a2a2a" stroke-width="4"/>
-  <text x="197" y="342" text-anchor="middle" fill="#6a6a6a" font-family="Garamond, Georgia, serif" font-size="26" letter-spacing="6">CAVERO</text>
-  <line x1="168" y1="358" x2="232" y2="358" stroke="#3a3a3a" stroke-width="1"/>
-  <text x="200" y="382" text-anchor="middle" fill="#444" font-family="sans-serif" font-size="12">تصویر محصول</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><path fill="#111" d="M0 0h400v500H0z"/><rect width="80" height="120" x="160" y="180" fill="none" stroke="#2a2a2a" stroke-width="4" rx="8"/><text x="197" y="342" fill="#6a6a6a" font-family="Garamond, Georgia, serif" font-size="26" letter-spacing="6" text-anchor="middle">CAVERO</text><path stroke="#3a3a3a" d="M168 358h64"/><text x="200" y="382" fill="#444" font-family="sans-serif" font-size="12" text-anchor="middle">تصویر محصول</text></svg>

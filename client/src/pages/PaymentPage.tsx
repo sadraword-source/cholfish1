@@ -251,6 +251,8 @@ export default function PaymentPage() {
                   <img
                     src={toImageUrl(order.receiptImageUrl)}
                     alt="رسید پرداخت"
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-56 border border-stone-200 object-contain"
                   />
                 </a>
@@ -315,7 +317,12 @@ export default function PaymentPage() {
                 <div className="mt-4">
                   <p className="mb-2 text-xs text-stone-500">پیش‌نمایش رسید</p>
                   <div className="relative inline-block">
-                    <img src={preview} alt="پیش‌نمایش رسید" className="max-h-64 border border-stone-200 object-contain" />
+                    <img
+                      src={preview}
+                      alt="پیش‌نمایش رسید"
+                      decoding="async"
+                      className="max-h-64 border border-stone-200 object-contain"
+                    />
                     <button
                       type="button"
                       onClick={() => selectFile(null)}
